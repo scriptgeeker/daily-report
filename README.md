@@ -2,6 +2,8 @@
 
 本地优先的工作日报工具。每天记录工作内容，AI 润色日报，按模板生成周报和月报。所有数据保存在浏览器本地，无后端、无账号、无追踪。
 
+在线试用：https://scriptgeeker.github.io/daily-report/dist/
+
 <p align="center">
   <img src="docs/screenshot.png" alt="日报小工具界面" width="900" />
 </p>
@@ -34,7 +36,7 @@ npm run dev
 npm run build
 ```
 
-构建结果是 `dist/index.html` 单文件，样式和脚本均已内联。
+构建结果是 `dist/index.html` 单文件，样式和脚本均已内联。仓库中也提交了构建好的 `dist/`，可直接下载离线使用。
 
 ## AI 配置
 
@@ -55,6 +57,7 @@ API Key 按模型提供商分别保存，切换提供商时会自动带出对应
 ## 项目结构
 
 ```text
+├─ dist/                 构建产物（已提交，可离线使用）
 ├─ docs/                  README 截图
 ├─ src/
 │  ├─ components/         界面组件（日历、编辑器、各类弹窗）
