@@ -52,7 +52,7 @@ export async function requestAI(
   signal?: AbortSignal,
 ): Promise<string> {
   if (!isAIConfigured(ai)) {
-    throw new Error('AI 尚未配置，请先在设置中填写服务地址、模型与 API Key。');
+    throw new Error('AI 尚未配置，请先在设置中填写接口地址、模型与 API Key。');
   }
 
   const controller = new AbortController();
@@ -192,7 +192,7 @@ async function callGemini(ai: AIConfig, request: AIRequest, signal: AbortSignal)
 }
 
 export async function listModels(ai: AIConfig, signal?: AbortSignal): Promise<string[]> {
-  if (!ai.baseUrl.trim()) throw new Error('请先填写服务地址（Base URL）。');
+  if (!ai.baseUrl.trim()) throw new Error('请先填写接口地址。');
   if (ai.preset !== 'ollama' && ai.preset !== 'custom' && !apiKeyFor(ai)) {
     throw new Error('请先填写 API Key。');
   }
@@ -217,7 +217,7 @@ export async function listModels(ai: AIConfig, signal?: AbortSignal): Promise<st
     return unique;
   } catch (err) {
     if (signal?.aborted) throw new Error('已取消');
-    if (controller.signal.aborted) throw new Error('获取模型列表超时，请检查网络或服务地址。');
+    if (controller.signal.aborted) throw new Error('获取模型列表超时，请检查网络或接口地址。');
     throw new Error(networkMessage(err));
   } finally {
     window.clearTimeout(timeout);

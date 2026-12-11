@@ -12,15 +12,18 @@ function stylePromptFor(data: AppData): string {
 /** Reports from the nearest previous days, oldest first. */
 function recentDaysBlock(data: AppData, date: string, count: number): string {
   const blocks: string[] = [];
+  const lastValues = new Map<string, string>();
   for (let offset = count; offset >= 1; offset -= 1) {
     const day = addDays(date, -offset);
     if (!dayHasContent(data, day)) continue;
     const sections = data.modules
-      .map((module) => ({
-        title: module.title,
-        value: (data.days[day]?.values[module.id] || '').trim(),
-      }))
-      .filter((section) => section.value);
+      .map((module) => {
+        const value = (data.days[day]?.values[module.id] || '').trim();
+        if (!value || lastValues.get(module.id) === value) return null;
+        lastValues.set(module.id, value);
+        return { title: module.title, value };
+      })
+      .filter((section): section is { title: string; value: string } => section !== null);
     if (!sections.length) continue;
     blocks.push(
       `${fmtFull(day)}\n${sections

@@ -120,7 +120,7 @@ export function AISettingsDialog({ ai, templates, stylePrompt, onSave, onClose }
   }, [providerOpen]);
 
   function validate(): string | null {
-    if (!draft.baseUrl.trim()) return '请填写服务地址（Base URL）。';
+    if (!draft.baseUrl.trim()) return '请填写接口地址。';
     if (!draft.model.trim()) return '请填写模型名称。';
     if (needsKey(draft) && !currentKey) return '请填写 API Key。';
     return null;
@@ -169,7 +169,7 @@ export function AISettingsDialog({ ai, templates, stylePrompt, onSave, onClose }
 
   async function loadModels(): Promise<boolean> {
     if (!draft.baseUrl.trim()) {
-      setModelLoad({ status: 'error', message: '请先填写服务地址（Base URL）。' });
+      setModelLoad({ status: 'error', message: '请先填写接口地址。' });
       return false;
     }
     if (needsKey(draft) && !currentKey) {
@@ -328,21 +328,24 @@ export function AISettingsDialog({ ai, templates, stylePrompt, onSave, onClose }
               </div>
             )}
           </div>
-          <p className="hint">
-            {preset?.hint || `接口协议：${PROTOCOL_LABEL[draft.protocol]}。地址通常以 /v1 结尾。`}
-          </p>
+          {preset?.hint && <p className="hint">{preset.hint}</p>}
         </div>
 
         <div className="field-grid">
           <div className="field">
-            <label>服务地址 Base URL</label>
+            <label>接口地址</label>
             <input
               className="input"
               value={draft.baseUrl}
               onChange={(e) => setDraft({ ...draft, baseUrl: e.target.value })}
-              placeholder="https://api.deepseek.com"
+              placeholder={preset?.baseUrl || 'https://api.example.com/v1'}
               spellCheck={false}
             />
+            <p className="hint">
+              {draft.preset === 'custom'
+                ? 'OpenAI 兼容接口，填基础地址即可。'
+                : '已预填官方地址，使用代理时可替换。'}
+            </p>
           </div>
           <div className="field">
             <label>模型</label>
@@ -411,6 +414,7 @@ export function AISettingsDialog({ ai, templates, stylePrompt, onSave, onClose }
                 </div>
               )}
             </div>
+            <p className="hint">日常润色建议使用 flash / mini 等轻量模型。</p>
           </div>
         </div>
 
@@ -439,7 +443,7 @@ export function AISettingsDialog({ ai, templates, stylePrompt, onSave, onClose }
             </button>
           </div>
           <p className="hint">
-            每个模型提供商分别保存密钥，切换提供商时会自动带出对应的 Key。
+            每个模型提供商分别保存密钥，密钥仅存储在本机浏览器中。
           </p>
         </div>
 
@@ -532,10 +536,6 @@ export function AISettingsDialog({ ai, templates, stylePrompt, onSave, onClose }
             spellCheck={false}
           />
         </section>
-
-        <p className="settings-note">
-          密钥仅存储在本机浏览器 localStorage 中，只会发送给你选择的服务商。部分服务商不允许浏览器直接调用（CORS），若提示网络错误，可更换服务商或使用本地 Ollama。
-        </p>
       </div>
       <div className="modal-foot">
         <button type="button" className="btn btn-ghost" onClick={onClose}>

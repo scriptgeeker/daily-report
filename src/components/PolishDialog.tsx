@@ -20,6 +20,23 @@ interface PolishDialogProps {
   notify: (message: string, kind?: ToastKind) => void;
 }
 
+const polishedCache = new Map<string, string>();
+
+function cacheKey(date: string, ai: AIConfig, prompt: AIRequest | null): string {
+  if (!prompt) return '';
+  return [date, ai.preset, ai.baseUrl.trim(), ai.model.trim(), prompt.system, prompt.user].join(
+    '\u0000',
+  );
+}
+
+function cachePolish(key: string, text: string) {
+  if (polishedCache.size >= 30) {
+    const oldest = polishedCache.keys().next().value;
+    if (oldest !== undefined) polishedCache.delete(oldest);
+  }
+  polishedCache.set(key, text);
+}
+
 export function PolishDialog({
   date,
   ai,
@@ -36,10 +53,22 @@ export function PolishDialog({
   const controllerRef = useRef<AbortController | null>(null);
   const resultRef = useRememberedHeight('daily-report:height:polish');
 
-  function run() {
+  function run(force = false) {
     if (!prompt) {
       setError('当前日期还没有可润色的内容。');
       return;
+    }
+    const key = cacheKey(date, ai, prompt);
+    if (!force) {
+      const cached = polishedCache.get(key);
+      if (cached) {
+        controllerRef.current?.abort();
+        controllerRef.current = null;
+        setResult(cached);
+        setError(null);
+        setLoading(false);
+        return;
+      }
     }
     controllerRef.current?.abort();
     const controller = new AbortController();
@@ -49,7 +78,9 @@ export function PolishDialog({
     requestAI(ai, prompt, controller.signal)
       .then((text) => {
         if (controllerRef.current !== controller) return;
-        setResult(sanitizeOutput(text));
+        const clean = sanitizeOutput(text);
+        cachePolish(key, clean);
+        setResult(clean);
         setLoading(false);
       })
       .catch((err) => {
@@ -110,7 +141,7 @@ export function PolishDialog({
                   <Settings2 size={14} />
                   打开 AI 设置
                 </button>
-                <button type="button" className="btn btn-primary" onClick={run}>
+                <button type="button" className="btn btn-primary" onClick={() => run(true)}>
                   重试
                 </button>
               </div>
@@ -137,7 +168,7 @@ export function PolishDialog({
       <div className="modal-foot split">
         <div>
           {!loading && (
-            <button type="button" className="btn btn-ghost" onClick={run}>
+            <button type="button" className="btn btn-ghost" onClick={() => run(true)}>
               <RefreshCw size={14} />
               重新生成
             </button>

@@ -1533,15 +1533,6 @@ textarea.input {
   font-size: 0.8rem;
 }
 
-.settings-note {
-  margin: 0;
-  padding-left: 0.6rem;
-  border-left: 2px solid var(--line);
-  font-size: 0.66rem;
-  color: var(--muted);
-  line-height: 1.7;
-}
-
 /* AI states */
 
 .ai-loading {
