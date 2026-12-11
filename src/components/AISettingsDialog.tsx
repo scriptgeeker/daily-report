@@ -126,17 +126,36 @@ export function AISettingsDialog({ ai, templates, stylePrompt, onSave, onClose }
     return null;
   }
 
+  /** Persist manually edited address/model for the current provider; drop untouched defaults. */
+  function syncProviderConfig(config: AIConfig): AIConfig['providerConfigs'] {
+    const providerConfigs = { ...config.providerConfigs };
+    const preset = PROVIDER_PRESETS.find((item) => item.id === config.preset);
+    const baseUrl = config.baseUrl.trim();
+    const model = config.model.trim();
+    if (baseUrl && model && (!preset || baseUrl !== preset.baseUrl || model !== preset.model)) {
+      providerConfigs[config.preset] = { baseUrl, model };
+    } else {
+      delete providerConfigs[config.preset];
+    }
+    return providerConfigs;
+  }
+
   function changePreset(id: string) {
     const next = PROVIDER_PRESETS.find((item) => item.id === id);
     if (!next) return;
     modelsControllerRef.current?.abort();
-    setDraft((prev) => ({
-      ...prev,
-      preset: next.id,
-      protocol: next.protocol,
-      baseUrl: next.baseUrl,
-      model: next.model,
-    }));
+    setDraft((prev) => {
+      const providerConfigs = syncProviderConfig(prev);
+      const saved = providerConfigs[next.id];
+      return {
+        ...prev,
+        preset: next.id,
+        protocol: next.protocol,
+        baseUrl: saved?.baseUrl ?? next.baseUrl,
+        model: saved?.model ?? next.model,
+        providerConfigs,
+      };
+    });
     setTest({ status: 'idle', message: '' });
     setModels([]);
     setModelLoad({ status: 'idle', message: '' });
@@ -249,6 +268,7 @@ export function AISettingsDialog({ ai, templates, stylePrompt, onSave, onClose }
         baseUrl: draft.baseUrl.trim(),
         model: draft.model.trim(),
         apiKeys,
+        providerConfigs: syncProviderConfig(draft),
       },
       {
         daily: draftTemplates.daily,

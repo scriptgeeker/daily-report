@@ -106,13 +106,13 @@ export function buildReportPrompt(
   const hasTemplate = template.length > 0;
 
   const structure = hasTemplate
-    ? `用户提供了${typeLabel}格式样例，此要求优先于任何结构建议：标题、层级、条目顺序、语气和详略程度必须与样例一致，不要套用其他结构，也不要照抄样例里的示例文字。`
+    ? `用户提供了${typeLabel}格式样例，位于消息末尾。必须严格以该样例为输出结构：保留其各级标题文字、分节顺序和条目组织，只把示例内容替换为本次实际内容；不得自行增删章节或套用其他结构，也不得照抄样例文字。`
     : '建议结构：整体概述、重点工作与成果、问题与风险、下一步计划；可根据实际内容灵活调整，内容不足时宁可简洁。';
 
   const system = [
     stylePromptFor(data),
     `本次任务：把多天的日报内容归纳成一份${typeLabel}。${structure}`,
-    '输出纯文本，不使用 Markdown（不要 #、**、表格、代码块），只输出正文，不要解释、开场白或后缀。',
+    '输出纯文本，不要使用样例之外的 Markdown 语法（如 #、**、表格、代码块），只输出正文，不要解释、开场白或后缀。',
   ].join('\n');
 
   const lines = [
@@ -121,10 +121,16 @@ export function buildReportPrompt(
     `报告类型：${typeLabel}`,
     `时间范围：${rangeLabel(start, end)}（共 ${sorted.length} 天，其中 ${contentDays.length} 天有日报记录）`,
   ];
-  if (hasTemplate) {
-    lines.push('', `【${typeLabel}格式样例】（必须严格遵循）`, '"""', template, '"""');
-  }
   lines.push('', '【每日记录】', dailyBlocks);
+  if (hasTemplate) {
+    lines.push(
+      '',
+      `【${typeLabel}格式样例】（最高优先级：必须严格按此样例输出，保留标题、层级和分节顺序，只替换为本次实际内容，严禁照抄样例文字）`,
+      '"""',
+      template,
+      '"""',
+    );
+  }
 
   return { system, user: lines.join('\n') };
 }

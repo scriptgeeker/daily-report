@@ -1667,6 +1667,19 @@ textarea.input {
   color: var(--muted);
 }
 
+.template-status {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.template-status.is-on {
+  color: var(--accent-ink);
+}
+
 .tag-dot {
   width: 0.55rem;
   height: 0.55rem;

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Archive as ArchiveIcon,
+  BookOpen,
   FileText,
   Loader2,
   RefreshCw,
@@ -56,6 +57,9 @@ export function GeneratorDialog({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [archived, setArchived] = useState(false);
+  const hasTemplate = Boolean(
+    (type === 'weekly' ? data.templates.weekly : data.templates.monthly).trim(),
+  );
   const controllerRef = useRef<AbortController | null>(null);
   const archiveIdRef = useRef<string | null>(null);
   const contentRef = useRememberedHeight('daily-report:height:report');
@@ -191,6 +195,12 @@ export function GeneratorDialog({
                 已自动归档到「归档」，下方修改会同步保存。
               </div>
             )}
+            <p className={`template-status ${hasTemplate ? 'is-on' : ''}`}>
+              <BookOpen size={13} />
+              {hasTemplate
+                ? `已应用「${label}格式样例」`
+                : `未设置${label}格式样例，当前按默认结构生成`}
+            </p>
             <div className="field">
               <label>报告标题</label>
               <input

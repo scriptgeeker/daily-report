@@ -94,6 +94,7 @@ export const DEFAULT_AI: AIConfig = {
   baseUrl: 'https://api.deepseek.com',
   model: 'deepseek-flash',
   apiKeys: {},
+  providerConfigs: {},
 };
 
 /** Shared language-style prompt for daily polish, weekly and monthly reports. */

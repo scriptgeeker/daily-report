@@ -26,6 +26,11 @@ export interface Archive {
   updatedAt: number;
 }
 
+export interface ProviderConfig {
+  baseUrl: string;
+  model: string;
+}
+
 export interface AIConfig {
   preset: string;
   protocol: AIProtocol;
@@ -33,6 +38,8 @@ export interface AIConfig {
   model: string;
   /** API keys keyed by provider preset id, so each provider keeps its own key. */
   apiKeys: Record<string, string>;
+  /** Manually edited base URL and model per provider. */
+  providerConfigs: Record<string, ProviderConfig>;
 }
 
 export interface Templates {

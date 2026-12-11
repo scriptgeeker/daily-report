@@ -1,6 +1,6 @@
 import { createDefaultData } from '../defaults';
 import { todayKey } from './date';
-import type { AIConfig, AppData, Archive, ModuleDef } from '../types';
+import type { AIConfig, AppData, Archive, ModuleDef, ProviderConfig } from '../types';
 
 const STORAGE_KEY = 'daily-report.v2';
 
@@ -56,7 +56,16 @@ function loadAI(parsed: Record<string, unknown>, fallback: AIConfig): AIConfig {
     apiKeys[preset] = raw.apiKey.trim();
   }
 
-  return { preset, protocol, baseUrl, model, apiKeys };
+  const providerConfigs: Record<string, ProviderConfig> = {};
+  if (isRecord(raw.providerConfigs)) {
+    for (const [id, value] of Object.entries(raw.providerConfigs)) {
+      if (isRecord(value) && typeof value.baseUrl === 'string' && typeof value.model === 'string') {
+        providerConfigs[id] = { baseUrl: value.baseUrl, model: value.model };
+      }
+    }
+  }
+
+  return { preset, protocol, baseUrl, model, apiKeys, providerConfigs };
 }
 
 export function loadData(): AppData {
